@@ -674,6 +674,7 @@ export default function SheetPreview({
               otherRects={allRects.filter((r) => r.id !== item.id)}
               onSelect={() => { onActivate?.(); onSelect({ id: item.id, kind: 'canvas', pageId: page.id }) }}
               onChange={(patch, k) => onUpdateCanvasItem(page.id, item.id, (c) => ({ ...c, ...patch }), k)}
+              onUpdateItem={(patch, k) => onUpdateCanvasItem(page.id, item.id, (c) => ({ ...c, ...patch }), k)}
               onGuides={setGuides}
               onDelete={() => onDeleteSelected?.(false)}
               onDuplicate={() => onDuplicateSelected?.()}
@@ -685,7 +686,7 @@ export default function SheetPreview({
                 item={item}
                 lineArt={lineArt}
                 show={enrichedCtx.show}
-                onUpdate={(patch) => onUpdateCanvasItem(page.id, item.id, (c) => ({ ...c, ...patch }))}
+                onUpdate={(patch, k) => onUpdateCanvasItem(page.id, item.id, (c) => ({ ...c, ...patch }), k)}
               />
             </CanvasBox>
           ))}
