@@ -2,7 +2,7 @@ import React from 'react'
 import Editable from './Editable'
 import Movable from './Movable'
 import { Icon } from './icons'
-import { calcVertical, evalExpr } from '../lib/math'
+import { calcVertical, evalExpr, fmtDecVN, parseDecVN } from '../lib/math'
 
 /* ============================================================
    1. CHUỖI PHÉP TÍNH (Chain Calculation: tàu hỏa / lá sen / hạt mầm)
@@ -90,7 +90,7 @@ export function ChainBlock({ b, upd, show, lineArt }) {
                 <path d="M2 7h36M32 2l7 5-7 5" fill="none" stroke="#334155" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            {renderNode(show ? <span className="ans">{vals[i + 1] ?? '?'}</span> : <span className="text-slate-400">?</span>, i + 1)}
+            {renderNode(show ? <span className="ans">{vals[i + 1] != null ? fmtDecVN(vals[i + 1], 4) : '?'}</span> : <span className="text-slate-400">?</span>, i + 1)}
           </React.Fragment>
         ))}
       </div>
@@ -286,16 +286,22 @@ export function SpotFixBlock({ b, upd, show, zoom, moveMode }) {
   return (
     <div className="flex flex-wrap gap-[0.9em]">
       {(b.items || []).map((it, i) => {
-        const real = calcVertical(it.a, it.b, it.op)
-        const isCorrect = !it.misaligned && real != null && String(real) === String(it.shown).trim()
+        const isDec = String(it.a ?? '').includes(',') || String(it.b ?? '').includes(',') || String(it.shown ?? '').includes(',')
+        const aNum = parseDecVN(it.a), bNum = parseDecVN(it.b)
+        const realVal = isDec && Number.isFinite(aNum) && Number.isFinite(bNum)
+          ? (it.op === '×' || it.op === '*' ? aNum * bNum : it.op === '−' || it.op === '-' ? aNum - bNum : aNum + bNum)
+          : calcVertical(it.a, it.b, it.op)
+        const realStr = realVal != null ? (isDec ? fmtDecVN(realVal, 4) : String(realVal)) : null
+        const isCorrect = !it.misaligned && realStr != null && realStr === String(it.shown).trim()
+        const colW = isDec ? '6.2ch' : '4.6ch'
         return (
           <Movable key={i} pos={it.pos} onMove={(pos) => setItem(i, { pos })} zoom={zoom} moveMode={moveMode} className="flex items-start gap-[0.6em] rounded-xl border border-slate-300 bg-white px-[0.65em] py-[0.45em]">
             {/* Phép tính Rô-bốt làm */}
             <div>
-              <div className="vcalc" style={{ width: '4.6ch' }}>
+              <div className="vcalc" style={{ width: colW }}>
                 <div className="vrow"><Editable value={String(it.a)} onCommit={(t) => setItem(i, { a: t })} /></div>
                 <div className="vrow relative">
-                  <button type="button" className="vop cursor-pointer" onClick={() => setItem(i, { op: it.op === '+' ? '−' : '+' })}>{it.op}</button>
+                  <button type="button" className="vop cursor-pointer" onClick={() => setItem(i, { op: it.op === '+' ? '−' : it.op === '−' ? '×' : '+' })}>{it.op}</button>
                   <span style={it.misaligned ? { display: 'inline-block', transform: 'translateX(-0.85ch)' } : undefined}>
                     <Editable value={String(it.b)} onCommit={(t) => setItem(i, { b: t })} />
                   </span>
@@ -313,13 +319,13 @@ export function SpotFixBlock({ b, upd, show, zoom, moveMode }) {
               <span className="box box-circle !h-[1.9em] !w-[1.9em] !min-w-[1.9em] text-[0.9em]">
                 {show ? <span className="ans">{isCorrect ? 'Đ' : 'S'}</span> : <span className="text-[0.65em] text-slate-400">Đ/S</span>}
               </span>
-              <div className="grid-paper flex flex-col items-end justify-center rounded-lg border border-dashed border-slate-400 px-2" style={{ width: '4.2em', height: '4.3em' }}>
-                {show && !isCorrect && real != null && (
-                  <div className="vcalc ans text-[0.85em] leading-tight" style={{ width: '3.8ch' }}>
+              <div className="grid-paper flex flex-col items-end justify-center rounded-lg border border-dashed border-slate-400 px-2" style={{ minWidth: isDec ? '5.4em' : '4.2em', height: '4.3em' }}>
+                {show && !isCorrect && realStr != null && (
+                  <div className="vcalc ans text-[0.85em] leading-tight" style={{ minWidth: isDec ? '5.4ch' : '3.8ch' }}>
                     <div className="text-right">{it.a}</div>
                     <div className="relative text-right"><span className="vop">{it.op}</span>{it.b}</div>
                     <div className="border-t border-rose-500" />
-                    <div className="text-right">{real}</div>
+                    <div className="text-right">{realStr}</div>
                   </div>
                 )}
               </div>

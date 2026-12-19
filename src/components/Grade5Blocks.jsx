@@ -5,7 +5,220 @@ import {
   calcTimeMeasure, computeDecMultiplication, fmtDecVN,
   parseDecVN, readDecimalVi, splitDecimalPlaces,
 } from '../lib/math'
-import { MixedRay5Svg, PieChart5Svg } from './Grade5Visualizers'
+import {
+  Circle5Svg, MixedRay5Svg, Nets3d5Svg, PieChart5Svg, Solid3d5Svg, TriTrap5Svg,
+} from './Grade5Visualizers'
+import { FracModel4Svg } from './Grade4Visualizers'
+
+/* ============================================================================
+ * 0. KHUNG "KHÁM PHÁ · QUAN SÁT MẪU" (HÌNH THÀNH KIẾN THỨC MỚI – TRỰC QUAN)
+ * ============================================================================ */
+function DiscoverVisual({ visual, lineArt }) {
+  if (!visual || !visual.kind) return null
+  const stroke = lineArt ? '#000' : '#312e81'
+
+  if (visual.kind === 'grid10') {
+    const shaded = Math.max(0, Math.min(10, Number(visual.shaded) || 3))
+    return (
+      <div className="flex flex-col items-center gap-1">
+        <svg viewBox="0 0 220 46" className="h-[46px] w-full max-w-[220px]">
+          {Array.from({ length: 10 }, (_, i) => (
+            <rect
+              key={i}
+              x={10 + i * 20}
+              y="6"
+              width="20"
+              height="28"
+              fill={i < shaded ? (lineArt ? '#d4d4d8' : '#818cf8') : '#ffffff'}
+              stroke={stroke}
+              strokeWidth="1.4"
+            />
+          ))}
+        </svg>
+        {visual.caption && <div className="text-[0.8em] font-bold text-slate-700"><RichMathText text={visual.caption} /></div>}
+      </div>
+    )
+  }
+
+  if (visual.kind === 'grid100') {
+    const shaded = Math.max(0, Math.min(100, Number(visual.shaded) || 35))
+    return (
+      <div className="flex flex-col items-center gap-1">
+        <svg viewBox="0 0 110 110" className="h-[104px] w-[104px]">
+          {Array.from({ length: 100 }, (_, i) => {
+            const r = Math.floor(i / 10), c = i % 10
+            return (
+              <rect
+                key={i}
+                x={5 + c * 10}
+                y={5 + r * 10}
+                width="10"
+                height="10"
+                fill={i < shaded ? (lineArt ? '#d4d4d8' : '#6366f1') : '#ffffff'}
+                stroke={stroke}
+                strokeWidth="0.7"
+              />
+            )
+          })}
+          <rect x="5" y="5" width="100" height="100" fill="none" stroke={stroke} strokeWidth="1.6" />
+        </svg>
+        {visual.caption && <div className="text-[0.8em] font-bold text-slate-700"><RichMathText text={visual.caption} /></div>}
+      </div>
+    )
+  }
+
+  if (visual.kind === 'triTrap5') return <div className="h-[130px] w-full"><TriTrap5Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+  if (visual.kind === 'circle5') return <div className="h-[130px] w-full"><Circle5Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+  if (visual.kind === 'solid3d5') return <div className="h-[132px] w-full"><Solid3d5Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+  if (visual.kind === 'nets3d5') return <div className="h-[130px] w-full"><Nets3d5Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+  if (visual.kind === 'pieChart5') return <div className="h-[140px] w-full"><PieChart5Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+  if (visual.kind === 'mixedRay5') return <div className="h-[92px] w-full"><MixedRay5Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+  if (visual.kind === 'fracModel4') return <div className="h-[96px] w-full"><FracModel4Svg p={visual.params || {}} lineArt={lineArt} show={false} /></div>
+
+  if (visual.kind === 'verticalExample') {
+    const lines = visual.lines || []
+    return (
+      <div className={`flex flex-col items-center rounded-xl border px-3 py-2 ${lineArt ? 'border-black bg-white' : 'border-indigo-200 bg-white'}`}>
+        <pre className="m-0 font-mono text-[0.95em] font-extrabold leading-snug text-slate-900">{lines.join('\n')}</pre>
+        {visual.note && <div className="mt-1 text-center text-[0.76em] font-bold text-indigo-700">{visual.note}</div>}
+      </div>
+    )
+  }
+
+  if (visual.kind === 'unitLadder') {
+    const units = visual.units || ['km²', 'ha', 'm²', 'dm²', 'cm²', 'mm²']
+    return (
+      <div className="flex flex-col items-center gap-1.5 py-1">
+        <div className="text-[0.76em] font-extrabold text-indigo-700">
+          Mỗi hàng kề nhau: {visual.stepLabel || '× 100'} (lớn → bé) · {visual.backLabel || ': 100'} (bé → lớn)
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-1 text-[0.82em] font-extrabold">
+          {units.map((u, i) => (
+            <React.Fragment key={u}>
+              <span className={`rounded-lg border-2 px-2 py-0.5 ${lineArt ? 'border-black bg-white' : 'border-indigo-300 bg-white text-indigo-900'}`}>{u}</span>
+              {i < units.length - 1 && <span className="text-slate-500">⇄</span>}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (visual.kind === 'ratioBar') {
+    const p1 = Number(visual.p1) || 2
+    const p2 = Number(visual.p2) || 3
+    const maxP = Math.max(p1, p2)
+    const segW = Math.min(34, 150 / maxP)
+    const x0 = 58
+    return (
+      <svg viewBox="0 0 265 76" className="h-[78px] w-full">
+        <text x={x0 - 6} y="23" textAnchor="end" fontSize="10.5" fontWeight="800" fill={stroke}>{visual.label1 || 'Số bé'}:</text>
+        {Array.from({ length: p1 }, (_, i) => (
+          <rect key={i} x={x0 + i * segW} y="12" width={segW} height="14" fill={lineArt ? '#fff' : '#e0e7ff'} stroke={stroke} strokeWidth="1.5" />
+        ))}
+        <text x={x0 - 6} y="53" textAnchor="end" fontSize="10.5" fontWeight="800" fill={stroke}>{visual.label2 || 'Số lớn'}:</text>
+        {Array.from({ length: p2 }, (_, i) => (
+          <rect key={i} x={x0 + i * segW} y="42" width={segW} height="14" fill={lineArt ? '#fff' : '#fde68a'} stroke={stroke} strokeWidth="1.5" />
+        ))}
+        <text x={x0 + maxP * segW + 8} y="38" fontSize="10.5" fontWeight="800" fill={lineArt ? '#000' : '#dc2626'}>
+          {visual.totalLabel || (visual.mode === 'diff' ? `Hiệu: ${p2 - p1} phần` : `Tổng: ${p1 + p2} phần`)}
+        </text>
+      </svg>
+    )
+  }
+
+  if (visual.kind === 'motionPath') {
+    return (
+      <svg viewBox="0 0 250 102" className="h-[98px] w-full">
+        <line x1="20" y1="30" x2="146" y2="30" stroke={stroke} strokeWidth="2.4" />
+        <circle cx="20" cy="30" r="4" fill={stroke} />
+        <circle cx="146" cy="30" r="4" fill={lineArt ? '#000' : '#dc2626'} />
+        <text x="20" y="47" textAnchor="middle" fontSize="10" fontWeight="800" fill={stroke}>A</text>
+        <text x="146" y="47" textAnchor="middle" fontSize="10" fontWeight="800" fill={stroke}>B</text>
+        <text x="83" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill={lineArt ? '#000' : '#0369a1'}>s = v × t</text>
+        <text x="83" y="68" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={stroke}>v = s : t · t = s : v</text>
+        {/* Tam giác công thức s - v - t */}
+        <polygon points="204,12 168,84 240,84" fill={lineArt ? '#fff' : '#eef2ff'} stroke={stroke} strokeWidth="2" />
+        <line x1="186" y1="48" x2="222" y2="48" stroke={stroke} strokeWidth="1.6" />
+        <line x1="204" y1="48" x2="204" y2="84" stroke={stroke} strokeWidth="1.6" />
+        <text x="204" y="40" textAnchor="middle" fontSize="13" fontWeight="800" fill={lineArt ? '#000' : '#dc2626'}>s</text>
+        <text x="188" y="74" textAnchor="middle" fontSize="13" fontWeight="800" fill={stroke}>v</text>
+        <text x="220" y="74" textAnchor="middle" fontSize="13" fontWeight="800" fill={stroke}>t</text>
+      </svg>
+    )
+  }
+
+  if (visual.kind === 'scaleBar') {
+    return (
+      <div className={`flex flex-col items-center gap-1 rounded-xl border px-3 py-2 text-center ${lineArt ? 'border-black bg-white' : 'border-sky-200 bg-white'}`}>
+        <div className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.82em] font-extrabold text-sky-900">Tỉ lệ {visual.scale || '1 : 10 000'}</div>
+        <div className="text-[0.84em] font-bold text-slate-800">{visual.mapLen || '1 cm trên bản đồ'} ──▶ {visual.realLen || '10 000 cm (100 m) ngoài thực tế'}</div>
+      </div>
+    )
+  }
+
+  return null
+}
+
+export function Discover5Block({ b, upd, show, lineArt }) {
+  const steps = b.steps || []
+  const hasVisual = Boolean(b.visual && b.visual.kind)
+  const wideVisual = hasVisual && ['unitLadder', 'mixedRay5', 'scaleBar'].includes(b.visual.kind)
+
+  return (
+    <div className={`rounded-xl border-2 p-2.5 ${lineArt ? 'border-black bg-white' : 'border-amber-300/90 bg-amber-50/45'}`}>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+        <span className={`rounded-md px-2 py-0.5 font-head text-[0.76em] font-extrabold uppercase tracking-wider ${lineArt ? 'border border-black bg-white text-black' : 'bg-amber-500 text-white'}`}>
+          {b.badge || 'KHÁM PHÁ · QUAN SÁT MẪU'}
+        </span>
+        {b.title && (
+          <span className="text-[0.88em] font-extrabold text-slate-900">
+            <Editable value={b.title} onCommit={(v) => upd((x) => ({ ...x, title: v }))} />
+          </span>
+        )}
+      </div>
+
+      <div className={`grid gap-2.5 items-center ${hasVisual && !wideVisual ? 'grid-cols-1 sm:grid-cols-[0.95fr_1.35fr]' : 'grid-cols-1'}`}>
+        {hasVisual && (
+          <div className={`rounded-xl border p-2 ${lineArt ? 'border-black bg-white' : 'border-amber-200/80 bg-white/90'}`}>
+            <DiscoverVisual visual={b.visual} lineArt={lineArt} />
+          </div>
+        )}
+        <div className="flex flex-col gap-1.5 text-[0.9em]">
+          {steps.map((st, idx) => (
+            <div key={idx} className="flex items-start gap-1.5 leading-snug text-slate-800">
+              <span className={`mt-0.5 inline-flex h-4 w-4 flex-none items-center justify-center rounded-full text-[0.74em] font-extrabold ${lineArt ? 'border border-black bg-white text-black' : 'bg-amber-200 text-amber-950'}`}>
+                {idx + 1}
+              </span>
+              <div className="flex-1">
+                <Editable
+                  value={st}
+                  multiline
+                  onCommit={(v) => upd((x) => ({ ...x, steps: (x.steps || []).map((s, j) => (j === idx ? v : s)) }))}
+                />
+              </div>
+            </div>
+          ))}
+          {b.formula && (
+            <div className={`mt-0.5 rounded-lg border-l-4 px-2.5 py-1.5 text-[0.9em] font-extrabold ${lineArt ? 'border-black bg-white text-black' : 'border-indigo-600 bg-indigo-50/90 text-indigo-950'}`}>
+              <Editable value={b.formula} multiline onCommit={(v) => upd((x) => ({ ...x, formula: v }))} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {b.tryItem && (
+        <div className={`mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-dashed px-2.5 py-1.5 text-[0.88em] font-bold ${lineArt ? 'border-black bg-white' : 'border-amber-400 bg-white/90'}`}>
+          <span className="text-amber-700">✦ Tự khám phá:</span>
+          <Editable value={b.tryItem.prompt} onCommit={(v) => upd((x) => ({ ...x, tryItem: { ...x.tryItem, prompt: v } }))} />
+          <span className={`inline-flex min-w-[4.5em] items-center justify-center rounded border px-2 py-0.5 font-extrabold ${lineArt ? 'border-black bg-white' : 'border-indigo-300 bg-indigo-50/60'}`}>
+            {show ? <span className="ans"><RichMathText text={b.tryItem.ans} /></span> : <span className="text-slate-400">?</span>}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
 
 /* ============================================================================
  * 1. BẢNG HÀNG SỐ THẬP PHÂN (Trăm | Chục | Đơn vị | , | Phần mười | Phần trăm | Phần nghìn)

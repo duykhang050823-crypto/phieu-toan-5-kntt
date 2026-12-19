@@ -1,29 +1,37 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { RichMathText } from './MathFrac'
 
 // Nhấp đúp để sửa trực tiếp tại chỗ (contentEditable, không làm lệch bố cục).
-export default function Editable({ value, onCommit, placeholder = '', className = '', multiline = false, editable = true, as: Tag = 'span' }) {
+// Hỗ trợ hiển thị phân số/hỗn số chuẩn dạng [[a/b]] hoặc [[w a/b]] khi không chỉnh sửa.
+export default function Editable({ value, onCommit, onChange, placeholder = '', className = '', multiline = false, editable = true, as: Tag = 'span' }) {
   const [editing, setEditing] = useState(false)
   const ref = useRef(null)
+  const commitFn = onCommit || onChange
+  const rawStr = value != null ? String(value) : ''
+  const hasMath = !editing && rawStr.includes('[[')
 
   useLayoutEffect(() => {
-    if (!editing && ref.current) ref.current.textContent = value || placeholder
-  }, [value, placeholder, editing])
+    if (!editing && !hasMath && ref.current) {
+      ref.current.textContent = rawStr || placeholder
+    }
+  }, [rawStr, placeholder, editing, hasMath])
 
   useEffect(() => {
     if (!editing || !ref.current) return
+    ref.current.textContent = rawStr || ''
     ref.current.focus()
     const r = document.createRange()
     r.selectNodeContents(ref.current)
     const s = window.getSelection()
     s.removeAllRanges(); s.addRange(r)
-  }, [editing])
+  }, [editing, rawStr])
 
   const finish = () => {
     let t = (ref.current?.innerText ?? '').replace(/\u00a0/g, ' ')
     t = multiline ? t.trim() : t.replace(/\n+/g, ' ').trim()
     setEditing(false)
-    if (t === placeholder && !value) return
-    if (t !== value) onCommit(t)
+    if (t === placeholder && !rawStr) return
+    if (t !== rawStr) commitFn?.(t)
   }
 
   return (
@@ -39,16 +47,18 @@ export default function Editable({ value, onCommit, placeholder = '', className 
         if (e.key === 'Escape') {
           e.preventDefault()
           e.stopPropagation()
-          ref.current.textContent = value || placeholder
+          if (ref.current) ref.current.textContent = rawStr || placeholder
           setEditing(false)
-          ref.current.blur()
+          ref.current?.blur()
         } else if (e.key === 'Enter' && !(multiline && e.shiftKey)) {
           e.preventDefault()
-          ref.current.blur()
+          ref.current?.blur()
         }
       }}
       title={editable ? 'Nhấp đúp để sửa' : undefined}
       className={`editable ${editing ? 'is-editing' : ''} ${multiline ? 'whitespace-pre-wrap' : ''} ${className}`}
-    />
+    >
+      {hasMath ? <RichMathText text={rawStr} /> : undefined}
+    </Tag>
   )
 }

@@ -139,7 +139,7 @@ export function computeLongDivision(dividendInput, divisorInput) {
   }
 }
 
-// Tính giá trị biểu thức số Toán 4 (hỗ trợ ngoặc, nhân/chia trước cộng/trừ, số cách nghìn)
+// Tính giá trị biểu thức số Toán 4–5 (hỗ trợ ngoặc, nhân/chia trước cộng/trừ, số thập phân dấu phẩy VN)
 export function evalExpressionStep(input) {
   if (!input || typeof input !== 'string') return { step1: '', finalVal: '' }
   const clean = input.trim().replace(/\s+/g, ' ')
@@ -149,7 +149,7 @@ export function evalExpressionStep(input) {
   const finalNum = evalExpr(compact)
   if (finalNum == null) return { step1: '', finalVal: '' }
 
-  const fmtVal = (v) => (Number.isInteger(v) ? (Math.abs(v) >= 10000 ? fmtVN(v) : String(v)) : String(v))
+  const fmtVal = (v) => fmtDecVN(v, 4)
   let step1 = ''
 
   const parenRe = /\(([^()]+)\)/
@@ -157,24 +157,25 @@ export function evalExpressionStep(input) {
   if (pm) {
     const inner = evalExpr(pm[1])
     if (inner != null) {
-      step1 = compact.replace(parenRe, String(inner)).replace(/\s+/g, ' ').trim()
+      step1 = compact.replace(parenRe, fmtVal(inner)).replace(/\s+/g, ' ').trim()
     }
   } else {
-    const mulDivRe = /(\d+(?:\.\d+)?)\s*([×*÷:])\s*(\d+(?:\.\d+)?)/
-    const addSubRe = /(\d+(?:\.\d+)?)\s*([+−–\-])\s*(\d+(?:\.\d+)?)/
+    const numPat = '\\d+(?:[.,]\\d+)?'
+    const mulDivRe = new RegExp(`(${numPat})\\s*([×*÷:])\\s*(${numPat})`)
+    const addSubRe = new RegExp(`(${numPat})\\s*([+−–\\-])\\s*(${numPat})`)
     const hasAddSub = addSubRe.test(compact)
     const mdm = compact.match(mulDivRe)
     if (mdm && hasAddSub) {
       const subVal = evalExpr(mdm[0])
-      if (subVal != null) step1 = compact.replace(mulDivRe, String(subVal)).replace(/\s+/g, ' ').trim()
+      if (subVal != null) step1 = compact.replace(mulDivRe, fmtVal(subVal)).replace(/\s+/g, ' ').trim()
     } else {
-      const firstOpRe = /(\d+(?:\.\d+)?)\s*([×*÷:+−–\-])\s*(\d+(?:\.\d+)?)/
+      const firstOpRe = new RegExp(`(${numPat})\\s*([×*÷:+−–\\-])\\s*(${numPat})`)
       const fm = compact.match(firstOpRe)
       if (fm) {
         const subVal = evalExpr(fm[0])
         if (subVal != null) {
-          const cand = compact.replace(firstOpRe, String(subVal)).replace(/\s+/g, ' ').trim()
-          if (cand !== String(finalNum)) step1 = cand
+          const cand = compact.replace(firstOpRe, fmtVal(subVal)).replace(/\s+/g, ' ').trim()
+          if (cand !== fmtVal(finalNum)) step1 = cand
         }
       }
     }

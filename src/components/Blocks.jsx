@@ -20,7 +20,7 @@ import {
   LogicQuiz4Block, Maze4Block, RobotEst4Block, SelfEval4Block, UnitStation4Block,
 } from './Grade4ActivityBlocks'
 import {
-  Calc5Block, DecPlace5Block, DecVertical5Block, MixedRay5Block,
+  Calc5Block, DecPlace5Block, DecVertical5Block, Discover5Block, MixedRay5Block,
   Motion5Block, PieChart5Block, RatioWord5Block, UnitConv5Block,
 } from './Grade5Blocks'
 import {
@@ -28,7 +28,8 @@ import {
   MotionTable5Block, NetQuiz5Block, PieDecode5Block, SelfEval5Block,
   ShiftMachine5Block, VolumeChallenge5Block,
 } from './Grade5ActivityBlocks'
-import { calcVertical, computeLongMultiplication, evalExpr } from '../lib/math'
+import { RichMathText } from './MathFrac'
+import { calcVertical, computeLongMultiplication, evalExpr, fmtDecVN } from '../lib/math'
 
 export const SheetCtx = createContext(null)
 const useC = () => useContext(SheetCtx)
@@ -44,11 +45,13 @@ function useSubSelect(blockId) {
 
 function Box({ ans, wide, onAns }) {
   const { show } = useC()
+  const str = ans != null ? String(ans) : ''
+  const isWide = wide || str.length >= 6
   return (
-    <span className={`box ${wide ? 'box-wide' : ''}`}>
-      {show && ans !== '' && ans != null && (onAns
-        ? <Editable value={String(ans)} onCommit={onAns} className="ans" />
-        : <span className="ans">{ans}</span>)}
+    <span className={`box ${isWide ? 'box-wide' : ''} px-1.5`}>
+      {show && str !== '' && (onAns
+        ? <Editable value={str} onCommit={onAns} className="ans" />
+        : str.includes('[[') ? <span className="ans"><RichMathText text={str} /></span> : <span className="ans">{str}</span>)}
     </span>
   )
 }
@@ -73,11 +76,18 @@ function Cell({ c, onT, onA, circle }) {
 function FillItem({ it, set }) {
   const { lineArt } = useC()
   if (it.k === 'eq') {
-    const v = evalExpr(it.left)
+    const rawLeft = String(it.left ?? '').trim()
+    const isPureMath = /^[\d\s.,+\-−–×÷:*/()]+$/.test(rawLeft)
+    const autoVal = isPureMath ? evalExpr(rawLeft) : null
+    const hasExplicitAns = it.ans != null && String(it.ans) !== ''
+    const resolvedAns = hasExplicitAns ? it.ans : (autoVal != null ? fmtDecVN(autoVal, 4) : '')
+    const hideEq = /[=:→?]$/.test(rawLeft)
+    const isLong = rawLeft.length > 22
     return (
-      <span className="inline-flex items-center gap-[0.35em] whitespace-nowrap">
-        <Editable value={it.left} onCommit={(t) => set({ left: t })} /> <span>=</span>
-        <Box ans={v != null ? v : it.ans} />{it.unit && <span>{it.unit}</span>}
+      <span className={`inline-flex flex-wrap items-center gap-[0.35em] ${isLong ? 'whitespace-normal leading-snug' : 'whitespace-nowrap'}`}>
+        <Editable value={it.left} onCommit={(t) => set({ left: t, ans: /^[\d\s.,+\-−–×÷:*/()]+$/.test(t.trim()) ? '' : it.ans })} />
+        {!hideEq && <span>=</span>}
+        <Box ans={resolvedAns} />{it.unit && <span>{it.unit}</span>}
       </span>
     )
   }
@@ -155,10 +165,13 @@ const WIDTHS = { eq: '31%', eq2: '48%', count: '100%', groups: '100%', cells: '1
 function FillBlock({ b, setItem }) {
   const { zoom, moveMode } = useC()
   const { isItem, pickItem } = useSubSelect(b.id)
+  const items = b.items || []
+  const maxEqLen = items.reduce((m, it) => (it.k === 'eq' ? Math.max(m, String(it.left || '').length) : m), 0)
+  const eqWidth = maxEqLen > 38 ? '100%' : maxEqLen > 18 ? '47%' : '31%'
   return (
     <div className="flex flex-wrap items-center gap-x-[1.2em] gap-y-[0.9em]">
-      {(b.items || []).map((it, i) => (
-        <Movable key={i} pos={it.pos} onMove={(pos) => setItem(i, { pos })} zoom={zoom} moveMode={moveMode} style={{ width: WIDTHS[it.k] }} className="min-w-0">
+      {items.map((it, i) => (
+        <Movable key={i} pos={it.pos} onMove={(pos) => setItem(i, { pos })} zoom={zoom} moveMode={moveMode} style={{ width: it.k === 'eq' ? eqWidth : WIDTHS[it.k] }} className="min-w-0">
           <div onMouseDown={pickItem(i)} className={`sel-item inline-block px-0.5 ${isItem(i) ? 'is-sel' : ''}`}>
             <FillItem it={it} set={(p) => setItem(i, p)} />
           </div>
@@ -271,13 +284,13 @@ function CompareBlock({ b, setItem }) {
     <div className="flex flex-wrap gap-x-[1.6em] gap-y-[0.9em]">
       {(b.items || []).map((it, i) => {
         const l = evalExpr(it.l), r = evalExpr(it.r)
-        const sym = l != null && r != null ? (l > r ? '>' : l < r ? '<' : '=') : ''
+        const sym = it.ans || (l != null && r != null ? (l > r ? '>' : l < r ? '<' : '=') : '')
         return (
           <Movable key={i} pos={it.pos} onMove={(pos) => setItem(i, { pos })} zoom={zoom} moveMode={moveMode} className="inline-flex items-center gap-[0.4em] whitespace-nowrap" style={{ width: '47%' }}>
             <span onMouseDown={pickItem(i)} className={`sel-item inline-flex items-center gap-[0.4em] px-0.5 ${isItem(i) ? 'is-sel' : ''}`}>
-              <Editable value={it.l} onCommit={(t) => setItem(i, { l: t })} />
+              <Editable value={it.l} onCommit={(t) => setItem(i, { l: t, ans: '' })} />
               <span className="box box-sym">{show && <span className="ans">{sym}</span>}</span>
-              <Editable value={it.r} onCommit={(t) => setItem(i, { r: t })} />
+              <Editable value={it.r} onCommit={(t) => setItem(i, { r: t, ans: '' })} />
             </span>
           </Movable>
         )
@@ -292,17 +305,19 @@ function TrueFalseBlock({ b, setItem }) {
   return (
     <div className="flex flex-col gap-[0.6em]">
       {(b.items || []).map((it, i) => {
+        const hasExplicit = it.v !== undefined || it.ans !== undefined
         const [lhs, rhs] = String(it.text).split('=')
-        const l = rhs !== undefined ? evalExpr(lhs) : null, r = rhs !== undefined ? evalExpr(rhs) : null
-        const auto = l != null && r != null
-        const val = auto ? l === r : it.v
+        const l = !hasExplicit && rhs !== undefined ? evalExpr(lhs) : null
+        const r = !hasExplicit && rhs !== undefined ? evalExpr(rhs) : null
+        const auto = !hasExplicit && l != null && r != null
+        const val = hasExplicit ? Boolean(it.v !== undefined ? it.v : it.ans) : (auto ? l === r : undefined)
         return (
           <Movable key={i} pos={it.pos} onMove={(pos) => setItem(i, { pos })} zoom={zoom} moveMode={moveMode} className="flex items-center gap-[0.6em]">
             <div onMouseDown={pickItem(i)} className={`sel-item flex flex-1 items-center gap-[0.6em] px-0.5 ${isItem(i) ? 'is-sel' : ''}`}>
-              <span className="box box-circle">
+              <span className="box box-circle flex-none">
                 {show && val != null && (auto
                   ? <span className="ans">{val ? 'Đ' : 'S'}</span>
-                  : <button type="button" className="ans cursor-pointer" title="Đổi đáp án" onClick={() => setItem(i, { v: !it.v })}>{val ? 'Đ' : 'S'}</button>)}
+                  : <button type="button" className="ans cursor-pointer" title="Đổi đáp án" onClick={() => setItem(i, { v: !val, ans: !val })}>{val ? 'Đ' : 'S'}</button>)}
               </span>
               <Editable value={it.text} onCommit={(t) => setItem(i, { text: t })} />
             </div>
@@ -314,9 +329,13 @@ function TrueFalseBlock({ b, setItem }) {
 }
 
 function answerMap(b) {
+  if (b.fixedMap && Array.isArray(b.map)) return b.map
   return (b.left || []).map((l, i) => {
     const v = evalExpr(l.label)
-    if (v != null) { const j = (b.right || []).findIndex((r) => evalExpr(r.label) === v); if (j >= 0) return j }
+    if (v != null && /^[\d\s.,+\-−×÷:*/()]+$/.test(String(l.label || '').trim())) {
+      const j = (b.right || []).findIndex((r) => evalExpr(r.label) === v && /^[\d\s.,+\-−×÷:*/()]+$/.test(String(r.label || '').trim()))
+      if (j >= 0) return j
+    }
     return b.map?.[i] ?? i
   })
 }
@@ -805,6 +824,7 @@ export const BLOCK_TITLES = {
   g4_balance: 'Cân thăng bằng Phân số', g4_robotest: 'Rô-bốt ước lượng', g4_maze4: 'Mê cung Toán 4',
   g4_boardrace: 'Đường đua số đo mini', g4_invoice: 'Hóa đơn Siêu thị Tương lai', g4_logicquiz: 'Thử thách Đố em!',
   g4_selfeval4: 'Góc Tự đánh giá Lớp 4',
+  g5_discover: 'Khám phá · Quan sát mẫu',
   g5_decplace: 'Bảng Hàng Số thập phân', g5_decvertical: 'Đặt tính Số thập phân & Thời gian',
   g5_ratioword: 'Sơ đồ Tổng – Tỉ & Hiệu – Tỉ', g5_piechart: 'Biểu đồ Hình quạt tròn',
   g5_motion: 'Toán Chuyển động đều (v–s–t)', g5_unitconv5: 'Bảng Đổi đơn vị Lớp 5',
@@ -938,6 +958,7 @@ export function BlockShell({ b, index, exerciseNo, total, freeform = false }) {
     g4_invoice: <Invoice4Block b={b} setItem={setItem} upd={upd} show={c.show} lineArt={c.lineArt} />,
     g4_logicquiz: <LogicQuiz4Block b={b} upd={upd} show={c.show} lineArt={c.lineArt} />,
     g4_selfeval4: <SelfEval4Block b={b} upd={upd} lineArt={c.lineArt} />,
+    g5_discover: <Discover5Block b={b} upd={upd} show={c.show} lineArt={c.lineArt} />,
     g5_decplace: <DecPlace5Block b={b} upd={upd} show={c.show} lineArt={c.lineArt} />,
     g5_decvertical: <DecVertical5Block b={b} setItem={setItem} show={c.show} lineArt={c.lineArt} />,
     g5_ratioword: <RatioWord5Block b={b} upd={upd} show={c.show} lineArt={c.lineArt} lineStyle={c.lineStyle} />,
