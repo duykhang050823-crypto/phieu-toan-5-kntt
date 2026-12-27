@@ -797,6 +797,9 @@ export default function App() {
             isResizing={isResizingDrawer}
             onToggleDrawer={toggleDrawer}
             onOpenDrawer={openDrawer}
+            onPrintPdf={handlePrintPdf}
+            onExportPng={handleExportPng}
+            exporting={exporting}
           />
         </ErrorBoundary>
 

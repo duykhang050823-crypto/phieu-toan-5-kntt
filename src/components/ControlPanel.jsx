@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react'
 import {
-  BookOpen, Copy, FolderOpen, ImagePlus, Layers, LayoutGrid, Palette,
-  Pencil, Save, Search, Trash2, Type,
+  BookOpen, Compass, Copy, FileImage, FolderOpen, ImagePlus, Layers, LayoutGrid, Palette,
+  Pencil, PenTool, Printer, Save, Search, Trash2, Trophy, Type,
 } from 'lucide-react'
 import { GOALS, TOPICS, lessonByNo } from '../data/curriculum'
 import { THEMES } from '../lib/themes'
@@ -22,9 +22,34 @@ const TABS = [
 ]
 const VALID_TAB_IDS = new Set(TABS.map((t) => t.id))
 
+const GOAL_META = {
+  kp: {
+    icon: Compass,
+    activeCls: 'bg-sky-600 text-white shadow-sm shadow-sky-600/25',
+    idleCls: 'text-slate-600 hover:bg-white/80 hover:text-sky-700',
+    hintCls: 'border-sky-200/80 bg-sky-50/70 text-sky-800',
+    hint: 'Khám phá: Khung quan sát mẫu trực quan · Bảng cấu tạo · Nhận diện nhanh',
+  },
+  hd: {
+    icon: PenTool,
+    activeCls: 'bg-amber-600 text-white shadow-sm shadow-amber-600/25',
+    idleCls: 'text-slate-600 hover:bg-white/80 hover:text-amber-700',
+    hintCls: 'border-amber-200/80 bg-amber-50/70 text-amber-800',
+    hint: 'Hoạt động: Tính nhẩm · Đặt tính cột dọc · Đổi đơn vị · Giải toán cơ bản',
+  },
+  lt: {
+    icon: Trophy,
+    activeCls: 'bg-violet-600 text-white shadow-sm shadow-violet-600/25',
+    idleCls: 'text-slate-600 hover:bg-white/80 hover:text-violet-700',
+    hintCls: 'border-violet-200/80 bg-violet-50/70 text-violet-800',
+    hint: 'Luyện tập: Biểu thức & tính thuận tiện · Sửa lỗi · Vận dụng thực tế & Thử thách',
+  },
+}
+
 const label = 'mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400'
-const field = 'h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:border-indigo-300 focus:border-indigo-500'
-const pill = (on) => `h-9 flex-1 cursor-pointer rounded-xl border px-2.5 text-xs font-bold transition-all ${on ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'}`
+const field = 'h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-indigo-300 focus:border-indigo-500'
+const pill = (on) => `h-8 flex-1 cursor-pointer rounded-xl border px-2.5 text-xs font-bold transition-all duration-200 ${on ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'}`
+const card = 'rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_4px_12px_-4px_rgba(15,23,42,0.04)]'
 
 function Slider({ id, text, value, min, max, step = 1, unit, onChange }) {
   return (
@@ -67,6 +92,7 @@ function ThemeThumb({ id, active, onClick }) {
 export default function ControlPanel({
   sheet, setMeta, setOrientation, selectLesson, onAdd, onAddCanvas, tpl, globalLines,
   drawerOpen = true, drawerWidth = 320, isResizing = false, onToggleDrawer, onOpenDrawer,
+  onPrintPdf, onExportPng, exporting = false,
 }) {
   const [rawTab, setRawTab] = useState('sgk')
   const tab = VALID_TAB_IDS.has(rawTab) ? rawTab : 'sgk'
@@ -142,26 +168,32 @@ export default function ControlPanel({
       >
         <div style={{ width: `${drawerWidth}px` }} className="thin-scroll h-full overflow-y-auto p-3.5">
         {tab === 'sgk' && (
-          <div className="flex flex-col gap-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-indigo-700 to-violet-600 font-head text-base font-extrabold text-white shadow-sm">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2.5 px-0.5">
+              <div className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-indigo-700 to-violet-600 font-head text-sm font-extrabold text-white shadow-sm shadow-indigo-600/20">
                 T5
               </div>
-              <div>
-                <h1 className="font-head text-lg font-extrabold leading-tight text-slate-900">Phiếu Học Tập Toán 5 – KNTT</h1>
-                <p className="text-xs font-semibold text-slate-500">Kết nối tri thức · 12 Chủ đề · 75 Bài</p>
+              <div className="min-w-0">
+                <h1 className="truncate text-[15px] font-extrabold tracking-tight text-slate-900">Phiếu Học Tập Toán 5</h1>
+                <p className="text-[11px] font-medium text-slate-500">Kết nối tri thức · 12 Chủ đề · 75 Bài</p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-              <span className={label}>Chọn tập (T1: Bài 1–35 · T2: Bài 36–75)</span>
-              <div className="mb-3 flex gap-2">
+            <div className={card}>
+              <span className={label}>1. Chọn bài học SGK (T1: 1–35 · T2: 36–75)</span>
+              <div className="mb-2.5 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1">
                 {[
                   { v: 1, label: 'Tập 1 (CĐ 1–6)' },
                   { v: 2, label: 'Tập 2 (CĐ 7–12)' },
                 ].map(({ v, label: vl }) => (
-                  <button key={v} type="button" className={pill(vol === v)}
-                    onClick={() => go(TOPICS.find((t) => t.vol === v).lessons[0].no, meta.goal)}>{vl}</button>
+                  <button
+                    key={v}
+                    type="button"
+                    className={`h-8 cursor-pointer rounded-lg text-xs font-bold transition-all duration-200 ${vol === v ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-slate-200/80' : 'text-slate-600 hover:text-slate-900'}`}
+                    onClick={() => go(TOPICS.find((t) => t.vol === v).lessons[0].no, meta.goal)}
+                  >
+                    {vl}
+                  </button>
                 ))}
               </div>
               <label className={label} htmlFor="topic">Chủ đề ({topics[0].no}–{topics[topics.length - 1].no})</label>
@@ -169,25 +201,56 @@ export default function ControlPanel({
                 {topics.map((t) => <option key={t.no} value={t.no}>Chủ đề {t.no}: {t.title}</option>)}
               </select>
               <label className={label} htmlFor="lesson">Bài học</label>
-              <select id="lesson" className={`${field} mb-2.5`} value={meta.lessonNo} onChange={(e) => go(+e.target.value, meta.goal)}>
+              <select id="lesson" className={`${field} mb-3`} value={meta.lessonNo} onChange={(e) => go(+e.target.value, meta.goal)}>
                 {topic.lessons.map((l) => <option key={l.no} value={l.no}>Bài {l.no}: {l.title}</option>)}
               </select>
-              <span className={label}>Mục tiêu tiết học</span>
-              <div className="flex gap-1.5">
-                {GOALS.map((g) => <button key={g.id} type="button" className={pill(meta.goal === g.id)} onClick={() => go(meta.lessonNo, g.id)}>{g.label}</button>)}
+
+              <span className={label}>2. Mục tiêu tiết học</span>
+              <div role="tablist" aria-label="Mục tiêu tiết học" className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200/90 bg-slate-100/90 p-1">
+                {GOALS.map((g) => {
+                  const active = meta.goal === g.id
+                  const gm = GOAL_META[g.id] || GOAL_META.lt
+                  const IconG = gm.icon
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => go(meta.lessonNo, g.id)}
+                      className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-bold transition-all duration-200 ${active ? gm.activeCls : gm.idleCls}`}
+                    >
+                      <IconG size={13} strokeWidth={active ? 2.4 : 2} />
+                      <span className="truncate">{g.label}</span>
+                    </button>
+                  )
+                })}
               </div>
+              {GOAL_META[meta.goal] && (
+                <div className={`mt-2 rounded-xl border px-2.5 py-1.5 text-[10.5px] font-semibold leading-snug transition-colors duration-200 ${GOAL_META[meta.goal].hintCls}`}>
+                  {GOAL_META[meta.goal].hint}
+                </div>
+              )}
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-              <div className="mb-2 font-head text-sm font-extrabold text-slate-800">Thông tin đầu phiếu</div>
-              {[['school', 'Trường'], ['className', 'Lớp'], ['studentName', 'Họ và tên HS'], ['date', 'Thứ / ngày']].map(([k, l]) => (
-                <div key={k} className="mb-2">
-                  <label htmlFor={k} className="mb-0.5 block text-xs font-bold text-slate-600">{l}</label>
-                  <input id={k} value={meta[k]} onChange={(e) => setMeta({ [k]: e.target.value }, k)}
-                    className="min-h-[38px] w-full rounded-lg border-2 border-slate-200 px-2.5 text-sm font-semibold focus:border-amber-500" />
-                </div>
-              ))}
-              <Slider id="lines" text="Số dòng kẻ Bài giải" value={globalLines.value} min={3} max={10} onChange={globalLines.set} />
+            <div className={card}>
+              <div className="mb-2 text-xs font-extrabold tracking-tight text-slate-900">3. Thông tin đầu phiếu &amp; Dòng viết</div>
+              <div className="grid grid-cols-2 gap-2">
+                {[['school', 'Trường'], ['className', 'Lớp'], ['studentName', 'Họ và tên HS'], ['date', 'Thứ / ngày']].map(([k, l]) => (
+                  <div key={k} className={k === 'school' || k === 'date' ? 'col-span-2' : ''}>
+                    <label htmlFor={k} className="mb-0.5 block text-[11px] font-semibold text-slate-600">{l}</label>
+                    <input
+                      id={k}
+                      value={meta[k]}
+                      onChange={(e) => setMeta({ [k]: e.target.value }, k)}
+                      className="h-9 w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 focus:border-indigo-500"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3">
+                <Slider id="lines" text="Số dòng kẻ Bài giải" value={globalLines.value} min={3} max={10} onChange={globalLines.set} />
+              </div>
               <span className={label}>Kiểu dòng viết tay toàn phiếu</span>
               <div className="flex gap-1.5">
                 <button type="button" className={pill((meta.lineStyle || 'dotted') === 'dotted')} onClick={() => setMeta({ lineStyle: 'dotted' })}>Dòng kẻ chấm</button>
@@ -195,19 +258,46 @@ export default function ControlPanel({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 font-head text-sm font-extrabold text-slate-800">
-                  <Save size={15} className="text-amber-600" /> Mẫu phiếu đã lưu ({tpl.list.length})
+            {(onPrintPdf || onExportPng) && (
+              <div className={card}>
+                <span className={label}>4. Xuất ấn phẩm A4 sắc nét</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {onPrintPdf && (
+                    <button
+                      type="button"
+                      onClick={onPrintPdf}
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-indigo-600 bg-indigo-600 px-2.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-indigo-700"
+                    >
+                      <Printer size={14} /> In / PDF A4
+                    </button>
+                  )}
+                  {onExportPng && (
+                    <button
+                      type="button"
+                      disabled={exporting}
+                      onClick={onExportPng}
+                      className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      <FileImage size={14} /> Ảnh PNG 3x
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className={card}>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-xs font-extrabold tracking-tight text-slate-900">
+                  <Save size={14} className="text-indigo-600" /> Mẫu phiếu đã lưu ({tpl.list.length})
                 </span>
-                <span className="text-[10px] font-bold text-emerald-700">Không giới hạn</span>
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">IndexedDB</span>
               </div>
               <div className="flex gap-1.5">
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Đặt tên mẫu…" aria-label="Tên mẫu"
                   onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) { tpl.save(name.trim()); setName('') } }}
-                  className="min-h-[38px] min-w-0 flex-1 rounded-lg border-2 border-slate-200 px-2.5 text-sm font-semibold focus:border-amber-500" />
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 focus:border-indigo-500" />
                 <button type="button" onClick={() => { tpl.save(name.trim()); setName('') }}
-                  className="min-h-[38px] cursor-pointer rounded-lg bg-amber-500 px-3 text-xs font-extrabold text-white hover:bg-amber-600">Lưu</button>
+                  className="h-9 cursor-pointer rounded-xl bg-slate-900 px-3 text-xs font-bold text-white transition-colors hover:bg-indigo-600">Lưu</button>
               </div>
 
               {tpl.list.length >= 4 && (
@@ -447,16 +537,16 @@ export default function ControlPanel({
               )}
             </div>
 
-            {/* 3. Ảnh nền tùy chỉnh & Cảnh quan lớp 4 */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-              <div className="mb-2 font-head text-sm font-extrabold text-slate-800">3. Ảnh nền &amp; Cảnh quan lớp 4</div>
+            {/* 3. Ảnh nền tùy chỉnh & Cảnh quan học tập */}
+            <div className={card}>
+              <div className="mb-2 text-xs font-extrabold tracking-tight text-slate-900">3. Ảnh nền &amp; Cảnh quan học tập</div>
               <input ref={bgFileRef} type="file" accept="image/*" onChange={handleBgImageFile} className="hidden" />
               <button type="button" onClick={() => bgFileRef.current?.click()}
-                className="mb-2.5 flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 text-xs font-extrabold text-white hover:bg-teal-700">
-                <ImagePlus size={16} /> Tải ảnh nền từ máy tính
+                className="mb-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-indigo-700">
+                <ImagePlus size={15} /> Tải ảnh nền từ máy tính
               </button>
 
-              <span className={label}>Cảnh quan lớp 4 có sẵn</span>
+              <span className={label}>Cảnh quan minh họa có sẵn</span>
               <div className="mb-2.5 grid grid-cols-2 gap-1.5">
                 {SCENIC_BACKGROUNDS.map((sc) => {
                   const on = meta.bgImage === sc.src

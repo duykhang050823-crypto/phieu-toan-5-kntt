@@ -2,6 +2,7 @@ import React from 'react'
 import Editable from './Editable'
 import { MathFrac } from './MathFrac'
 import { compareFractions, evalExpr, fmtVN } from '../lib/math'
+import { ArrowConnectorSvg, RobotIconSvg } from './math-svg'
 
 /* ============================================================================
  * 1. GIẢI Ô CHỮ DANH NHÂN & DI TÍCH (KIỂU SGK TOÁN 4 – VD: LÊ VĂN THIÊM)
@@ -73,10 +74,7 @@ export function UnitStation4Block({ b, upd, show, lineArt }) {
             </div>
           </div>
           {i < stations.length - 1 && (
-            <div className="flex flex-col items-center text-[0.78em] font-extrabold text-teal-700" style={{ color: lineArt ? '#000' : undefined }}>
-              <span>{st.rule || '× 10'}</span>
-              <span className="text-base leading-none">→</span>
-            </div>
+            <ArrowConnectorSvg label={st.rule || '× 10'} width={42} lineArt={lineArt} />
           )}
         </React.Fragment>
       ))}
@@ -175,8 +173,8 @@ export function RobotEst4Block({ b, setItem, show, lineArt }) {
     <div className="flex flex-col gap-2">
       {items.map((it, i) => (
         <div key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200/90 bg-teal-50/40 px-3 py-2" style={{ background: lineArt ? '#fff' : undefined, borderColor: lineArt ? '#000' : undefined }}>
-          <div className="font-bold text-slate-800">
-            <span className="mr-1.5 font-extrabold text-teal-700" style={{ color: lineArt ? '#000' : undefined }}>🤖</span>
+          <div className="flex items-center gap-1.5 font-bold text-slate-800">
+            <RobotIconSvg size={20} lineArt={lineArt} />
             <Editable value={it.question} onCommit={(v) => setItem(i, { question: v })} />
           </div>
           <div className="flex flex-wrap gap-1.5">

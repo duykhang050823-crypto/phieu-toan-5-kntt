@@ -286,7 +286,7 @@ export function CanvasBox({
                 <span
                   key={h.id}
                   onPointerDown={startResize(h.id)}
-                  className={`pointer-events-auto absolute z-20 h-2.5 w-2.5 rounded-full border-[1.5px] border-indigo-600 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.28)] transition-transform hover:scale-125 ${h.cls}`}
+                  className={`pointer-events-auto absolute z-20 h-[9px] w-[9px] rounded-full border-[1.5px] border-indigo-600 bg-white ring-1 ring-white/90 shadow-[0_1px_3px_rgba(15,23,42,0.3)] transition-transform duration-150 hover:scale-125 ${h.cls}`}
                 />
               ))}
               {/* Đường nối mảnh thanh lịch tới nút xoay tròn */}

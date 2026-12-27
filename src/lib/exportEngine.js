@@ -6,36 +6,46 @@ const waitNextFrame = () => new Promise((resolve) => requestAnimationFrame(() =>
 // để 100% nền màu (.badge, .foot-card, .title-band, bảng...) không bao giờ mất nền khi vẽ canvas
 function snapshotAndLockColors(root) {
   const restored = []
-  const targets = root.querySelectorAll('.badge, .foot-card, .title-band, .box-given, .group-oval, .block-shell.has-custom-bg, .block-shell.has-custom-border, .canvas-box > div, header, th, td')
+  const targets = root.querySelectorAll('.badge, .goal-pill, .discover-card, .challenge-card, .score-box, .score-box > div, .foot-card, .title-band, .box-given, .group-oval, .block-shell.has-custom-bg, .block-shell.has-custom-border, .canvas-box > div, header, th, td')
   targets.forEach((node) => {
     const cs = window.getComputedStyle(node)
     const prevBg = node.style.backgroundColor
     const prevColor = node.style.color
+    const prevBorder = node.style.borderColor
     const bg = cs.backgroundColor
     const col = cs.color
+    const bd = cs.borderColor
     if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
       node.style.backgroundColor = bg
     }
     if (col) {
       node.style.color = col
     }
-    restored.push([node, prevBg, prevColor])
+    if (bd && bd !== 'rgba(0, 0, 0, 0)' && bd !== 'transparent') {
+      node.style.borderColor = bd
+    }
+    restored.push([node, prevBg, prevColor, prevBorder])
   })
   return () => {
-    restored.forEach(([node, prevBg, prevColor]) => {
+    restored.forEach(([node, prevBg, prevColor, prevBorder]) => {
       node.style.backgroundColor = prevBg
       node.style.color = prevColor
+      node.style.borderColor = prevBorder
     })
   }
 }
 
 // Xuất ảnh PNG siêu nét (3x pixelRatio) theo đúng danh sách trang đã chọn để gửi Zalo phụ huynh
-// Tự động bật trạng thái xuất sạch (.export-clean) để loại bỏ hoàn toàn viền khung thiết kế & nút phụ trợ
+// Chờ tải đủ Google Fonts (document.fonts.ready) & bật trạng thái xuất sạch (.export-clean)
 export async function exportPagesToPng(pageItems, lessonNo) {
   const normalized = (pageItems || [])
     .map((item, idx) => (item && item.el ? { el: item.el, pageNo: item.pageNo ?? idx + 1 } : { el: item, pageNo: idx + 1 }))
     .filter((item) => Boolean(item.el))
   if (!normalized.length) throw new Error('Không tìm thấy trang phiếu để xuất ảnh.')
+
+  if (document.fonts?.ready) {
+    try { await document.fonts.ready } catch { /* ignore */ }
+  }
 
   const filter = (node) =>
     !(node?.classList && node.classList.contains('no-print')) &&

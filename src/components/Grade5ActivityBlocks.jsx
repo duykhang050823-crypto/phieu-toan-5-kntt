@@ -1,8 +1,10 @@
 import React from 'react'
+import { Trophy } from 'lucide-react'
 import Editable from './Editable'
 import { RichMathText } from './MathFrac'
 import { fmtDecVN, fmtVN, parseDecVN } from '../lib/math'
 import { Nets3d5Svg, PieChart5Svg, Solid3d5Svg } from './Grade5Visualizers'
+import { ArrowConnectorSvg } from './math-svg'
 
 /* ============================================================================
  * 1. TRẠM CHUYỂN ĐỔI "3 TRONG 1" (PS thập phân ↔ Hỗn số ↔ Số thập phân ↔ %)
@@ -271,10 +273,7 @@ export function ShiftMachine5Block({ b, upd, show, lineArt }) {
       </div>
       {hops.map((h, i) => (
         <React.Fragment key={i}>
-          <div className="flex flex-col items-center">
-            <span className="text-[0.76em] font-extrabold text-indigo-700">{h.label}</span>
-            <span className="leading-none text-slate-500">──▶</span>
-          </div>
+          <ArrowConnectorSvg label={h.label} width={44} lineArt={lineArt} />
           <div className={`min-w-[4.5em] rounded-xl border-2 px-2.5 py-2 text-center font-mono text-[0.98em] font-extrabold ${lineArt ? 'border-black bg-white' : 'border-amber-400 bg-amber-50/70'}`}>
             {show ? <span className="ans">{fmtDecVN(vals[i + 1], 4)}</span> : <span className="text-amber-700">?</span>}
           </div>
@@ -337,12 +336,29 @@ export function MapScale5Block({ b, show, lineArt }) {
  * ============================================================================ */
 export function Grade6Challenge5Block({ b, upd, show, lineArt }) {
   return (
-    <div className={`rounded-xl border-2 p-3 ${lineArt ? 'border-black bg-white' : 'border-indigo-400 bg-gradient-to-br from-indigo-50/70 to-violet-50/50'}`}>
+    <div
+      className="challenge-card rounded-xl border-[1.5px] border-dashed p-3"
+      style={{
+        borderColor: lineArt ? '#000000' : 'var(--goal-accent, #7c3aed)',
+        backgroundColor: lineArt ? '#ffffff' : 'var(--goal-tint, rgba(124, 58, 237, 0.055))',
+        WebkitPrintColorAdjust: 'exact',
+        printColorAdjust: 'exact',
+      }}
+    >
       <div className="mb-1.5 flex items-center gap-2">
-        <span className={`rounded-md px-2 py-0.5 font-head text-[0.78em] font-extrabold uppercase tracking-wider ${lineArt ? 'border border-black bg-white text-black' : 'bg-indigo-700 text-white'}`}>
-          TƯ DUY CHUYỂN CẤP THCS
+        <span
+          className="goal-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-head text-[0.76em] font-extrabold uppercase tracking-wider"
+          style={{
+            backgroundColor: lineArt ? '#ffffff' : 'var(--goal-accent, #7c3aed)',
+            color: lineArt ? '#000000' : '#ffffff',
+            border: lineArt ? '1.5px solid #000000' : 'none',
+          }}
+        >
+          <Trophy size={12} /> GÓC THỬ THÁCH · TƯ DUY
         </span>
-        <span className="text-[0.82em] font-bold text-indigo-800">Vận dụng cao · Ôn thi Lớp 6</span>
+        <span className="text-[0.82em] font-bold" style={{ color: lineArt ? '#000000' : 'var(--goal-accent, #6d28d9)' }}>
+          Vận dụng mở rộng Lớp 5
+        </span>
       </div>
       <div className="text-[0.95em] font-semibold leading-relaxed text-slate-900">
         <Editable value={b.question} multiline onChange={(v) => upd((x) => ({ ...x, question: v }))} />

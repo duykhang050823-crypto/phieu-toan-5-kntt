@@ -9,61 +9,35 @@ import {
   Circle5Svg, MixedRay5Svg, Nets3d5Svg, PieChart5Svg, Solid3d5Svg, TriTrap5Svg,
 } from './Grade5Visualizers'
 import { FracModel4Svg } from './Grade4Visualizers'
+import {
+  MotionFormulaSvg, PlaceGridSvg, RatioTapeSvg, ScaleBarSvg, UnitLadderSvg,
+} from './math-svg'
 
 /* ============================================================================
  * 0. KHUNG "KHÁM PHÁ · QUAN SÁT MẪU" (HÌNH THÀNH KIẾN THỨC MỚI – TRỰC QUAN)
  * ============================================================================ */
 function DiscoverVisual({ visual, lineArt }) {
   if (!visual || !visual.kind) return null
-  const stroke = lineArt ? '#000' : '#312e81'
 
   if (visual.kind === 'grid10') {
-    const shaded = Math.max(0, Math.min(10, Number(visual.shaded) || 3))
     return (
-      <div className="flex flex-col items-center gap-1">
-        <svg viewBox="0 0 220 46" className="h-[46px] w-full max-w-[220px]">
-          {Array.from({ length: 10 }, (_, i) => (
-            <rect
-              key={i}
-              x={10 + i * 20}
-              y="6"
-              width="20"
-              height="28"
-              fill={i < shaded ? (lineArt ? '#d4d4d8' : '#818cf8') : '#ffffff'}
-              stroke={stroke}
-              strokeWidth="1.4"
-            />
-          ))}
-        </svg>
-        {visual.caption && <div className="text-[0.8em] font-bold text-slate-700"><RichMathText text={visual.caption} /></div>}
-      </div>
+      <PlaceGridSvg
+        total={10}
+        shaded={visual.shaded ?? 3}
+        lineArt={lineArt}
+        caption={visual.caption ? <RichMathText text={visual.caption} /> : ''}
+      />
     )
   }
 
   if (visual.kind === 'grid100') {
-    const shaded = Math.max(0, Math.min(100, Number(visual.shaded) || 35))
     return (
-      <div className="flex flex-col items-center gap-1">
-        <svg viewBox="0 0 110 110" className="h-[104px] w-[104px]">
-          {Array.from({ length: 100 }, (_, i) => {
-            const r = Math.floor(i / 10), c = i % 10
-            return (
-              <rect
-                key={i}
-                x={5 + c * 10}
-                y={5 + r * 10}
-                width="10"
-                height="10"
-                fill={i < shaded ? (lineArt ? '#d4d4d8' : '#6366f1') : '#ffffff'}
-                stroke={stroke}
-                strokeWidth="0.7"
-              />
-            )
-          })}
-          <rect x="5" y="5" width="100" height="100" fill="none" stroke={stroke} strokeWidth="1.6" />
-        </svg>
-        {visual.caption && <div className="text-[0.8em] font-bold text-slate-700"><RichMathText text={visual.caption} /></div>}
-      </div>
+      <PlaceGridSvg
+        total={100}
+        shaded={visual.shaded ?? 35}
+        lineArt={lineArt}
+        caption={visual.caption ? <RichMathText text={visual.caption} /> : ''}
+      />
     )
   }
 
@@ -78,82 +52,60 @@ function DiscoverVisual({ visual, lineArt }) {
   if (visual.kind === 'verticalExample') {
     const lines = visual.lines || []
     return (
-      <div className={`flex flex-col items-center rounded-xl border px-3 py-2 ${lineArt ? 'border-black bg-white' : 'border-indigo-200 bg-white'}`}>
+      <div
+        className="flex flex-col items-center rounded-xl border px-3 py-2"
+        style={{
+          borderColor: lineArt ? '#000000' : 'var(--goal-border, #bae6fd)',
+          backgroundColor: '#ffffff',
+        }}
+      >
         <pre className="m-0 font-mono text-[0.95em] font-extrabold leading-snug text-slate-900">{lines.join('\n')}</pre>
-        {visual.note && <div className="mt-1 text-center text-[0.76em] font-bold text-indigo-700">{visual.note}</div>}
+        {visual.note && (
+          <div className="mt-1 text-center text-[0.76em] font-bold" style={{ color: lineArt ? '#000000' : 'var(--goal-accent, #0284c7)' }}>
+            {visual.note}
+          </div>
+        )}
       </div>
     )
   }
 
   if (visual.kind === 'unitLadder') {
-    const units = visual.units || ['km²', 'ha', 'm²', 'dm²', 'cm²', 'mm²']
     return (
-      <div className="flex flex-col items-center gap-1.5 py-1">
-        <div className="text-[0.76em] font-extrabold text-indigo-700">
-          Mỗi hàng kề nhau: {visual.stepLabel || '× 100'} (lớn → bé) · {visual.backLabel || ': 100'} (bé → lớn)
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-1 text-[0.82em] font-extrabold">
-          {units.map((u, i) => (
-            <React.Fragment key={u}>
-              <span className={`rounded-lg border-2 px-2 py-0.5 ${lineArt ? 'border-black bg-white' : 'border-indigo-300 bg-white text-indigo-900'}`}>{u}</span>
-              {i < units.length - 1 && <span className="text-slate-500">⇄</span>}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
+      <UnitLadderSvg
+        units={visual.units}
+        stepLabel={visual.stepLabel}
+        backLabel={visual.backLabel}
+        lineArt={lineArt}
+      />
     )
   }
 
   if (visual.kind === 'ratioBar') {
-    const p1 = Number(visual.p1) || 2
-    const p2 = Number(visual.p2) || 3
-    const maxP = Math.max(p1, p2)
-    const segW = Math.min(34, 150 / maxP)
-    const x0 = 58
     return (
-      <svg viewBox="0 0 265 76" className="h-[78px] w-full">
-        <text x={x0 - 6} y="23" textAnchor="end" fontSize="10.5" fontWeight="800" fill={stroke}>{visual.label1 || 'Số bé'}:</text>
-        {Array.from({ length: p1 }, (_, i) => (
-          <rect key={i} x={x0 + i * segW} y="12" width={segW} height="14" fill={lineArt ? '#fff' : '#e0e7ff'} stroke={stroke} strokeWidth="1.5" />
-        ))}
-        <text x={x0 - 6} y="53" textAnchor="end" fontSize="10.5" fontWeight="800" fill={stroke}>{visual.label2 || 'Số lớn'}:</text>
-        {Array.from({ length: p2 }, (_, i) => (
-          <rect key={i} x={x0 + i * segW} y="42" width={segW} height="14" fill={lineArt ? '#fff' : '#fde68a'} stroke={stroke} strokeWidth="1.5" />
-        ))}
-        <text x={x0 + maxP * segW + 8} y="38" fontSize="10.5" fontWeight="800" fill={lineArt ? '#000' : '#dc2626'}>
-          {visual.totalLabel || (visual.mode === 'diff' ? `Hiệu: ${p2 - p1} phần` : `Tổng: ${p1 + p2} phần`)}
-        </text>
-      </svg>
+      <RatioTapeSvg
+        mode={visual.mode || 'sum'}
+        p1={visual.p1}
+        p2={visual.p2}
+        label1={visual.label1}
+        label2={visual.label2}
+        totalLabel={visual.totalLabel}
+        lineArt={lineArt}
+      />
     )
   }
 
   if (visual.kind === 'motionPath') {
-    return (
-      <svg viewBox="0 0 250 102" className="h-[98px] w-full">
-        <line x1="20" y1="30" x2="146" y2="30" stroke={stroke} strokeWidth="2.4" />
-        <circle cx="20" cy="30" r="4" fill={stroke} />
-        <circle cx="146" cy="30" r="4" fill={lineArt ? '#000' : '#dc2626'} />
-        <text x="20" y="47" textAnchor="middle" fontSize="10" fontWeight="800" fill={stroke}>A</text>
-        <text x="146" y="47" textAnchor="middle" fontSize="10" fontWeight="800" fill={stroke}>B</text>
-        <text x="83" y="20" textAnchor="middle" fontSize="10" fontWeight="800" fill={lineArt ? '#000' : '#0369a1'}>s = v × t</text>
-        <text x="83" y="68" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={stroke}>v = s : t · t = s : v</text>
-        {/* Tam giác công thức s - v - t */}
-        <polygon points="204,12 168,84 240,84" fill={lineArt ? '#fff' : '#eef2ff'} stroke={stroke} strokeWidth="2" />
-        <line x1="186" y1="48" x2="222" y2="48" stroke={stroke} strokeWidth="1.6" />
-        <line x1="204" y1="48" x2="204" y2="84" stroke={stroke} strokeWidth="1.6" />
-        <text x="204" y="40" textAnchor="middle" fontSize="13" fontWeight="800" fill={lineArt ? '#000' : '#dc2626'}>s</text>
-        <text x="188" y="74" textAnchor="middle" fontSize="13" fontWeight="800" fill={stroke}>v</text>
-        <text x="220" y="74" textAnchor="middle" fontSize="13" fontWeight="800" fill={stroke}>t</text>
-      </svg>
-    )
+    return <MotionFormulaSvg lineArt={lineArt} />
   }
 
   if (visual.kind === 'scaleBar') {
     return (
-      <div className={`flex flex-col items-center gap-1 rounded-xl border px-3 py-2 text-center ${lineArt ? 'border-black bg-white' : 'border-sky-200 bg-white'}`}>
-        <div className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.82em] font-extrabold text-sky-900">Tỉ lệ {visual.scale || '1 : 10 000'}</div>
-        <div className="text-[0.84em] font-bold text-slate-800">{visual.mapLen || '1 cm trên bản đồ'} ──▶ {visual.realLen || '10 000 cm (100 m) ngoài thực tế'}</div>
-      </div>
+      <ScaleBarSvg
+        scale={visual.scale}
+        mapLen={visual.mapLen}
+        realLen={visual.realLen}
+        lineArt={lineArt}
+      />
     )
   }
 
@@ -166,9 +118,24 @@ export function Discover5Block({ b, upd, show, lineArt }) {
   const wideVisual = hasVisual && ['unitLadder', 'mixedRay5', 'scaleBar'].includes(b.visual.kind)
 
   return (
-    <div className={`rounded-xl border-2 p-2.5 ${lineArt ? 'border-black bg-white' : 'border-amber-300/90 bg-amber-50/45'}`}>
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
-        <span className={`rounded-md px-2 py-0.5 font-head text-[0.76em] font-extrabold uppercase tracking-wider ${lineArt ? 'border border-black bg-white text-black' : 'bg-amber-500 text-white'}`}>
+    <div
+      className="discover-card rounded-xl border-[1.5px] p-3"
+      style={{
+        borderColor: lineArt ? '#000000' : 'var(--goal-border, #bae6fd)',
+        backgroundColor: lineArt ? '#ffffff' : 'var(--goal-tint, rgba(2, 132, 199, 0.055))',
+        WebkitPrintColorAdjust: 'exact',
+        printColorAdjust: 'exact',
+      }}
+    >
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+        <span
+          className="goal-pill rounded-full px-2.5 py-0.5 font-head text-[0.75em] font-extrabold uppercase tracking-wider"
+          style={{
+            backgroundColor: lineArt ? '#ffffff' : 'var(--goal-accent, #0284c7)',
+            color: lineArt ? '#000000' : '#ffffff',
+            border: lineArt ? '1.5px solid #000000' : 'none',
+          }}
+        >
           {b.badge || 'KHÁM PHÁ · QUAN SÁT MẪU'}
         </span>
         {b.title && (
@@ -178,16 +145,29 @@ export function Discover5Block({ b, upd, show, lineArt }) {
         )}
       </div>
 
-      <div className={`grid gap-2.5 items-center ${hasVisual && !wideVisual ? 'grid-cols-1 sm:grid-cols-[0.95fr_1.35fr]' : 'grid-cols-1'}`}>
+      <div className={`grid items-center gap-2.5 ${hasVisual && !wideVisual ? 'grid-cols-1 sm:grid-cols-[0.95fr_1.35fr]' : 'grid-cols-1'}`}>
         {hasVisual && (
-          <div className={`rounded-xl border p-2 ${lineArt ? 'border-black bg-white' : 'border-amber-200/80 bg-white/90'}`}>
+          <div
+            className="rounded-xl border p-2"
+            style={{
+              borderColor: lineArt ? '#000000' : 'var(--goal-border, #bae6fd)',
+              backgroundColor: '#ffffff',
+            }}
+          >
             <DiscoverVisual visual={b.visual} lineArt={lineArt} />
           </div>
         )}
         <div className="flex flex-col gap-1.5 text-[0.9em]">
           {steps.map((st, idx) => (
-            <div key={idx} className="flex items-start gap-1.5 leading-snug text-slate-800">
-              <span className={`mt-0.5 inline-flex h-4 w-4 flex-none items-center justify-center rounded-full text-[0.74em] font-extrabold ${lineArt ? 'border border-black bg-white text-black' : 'bg-amber-200 text-amber-950'}`}>
+            <div key={idx} className="flex items-start gap-2 leading-snug text-slate-800">
+              <span
+                className="mt-0.5 inline-flex h-[1.35em] w-[1.35em] flex-none items-center justify-center rounded-full text-[0.74em] font-extrabold"
+                style={{
+                  backgroundColor: lineArt ? '#ffffff' : 'var(--goal-soft, #e0f2fe)',
+                  color: lineArt ? '#000000' : 'var(--goal-accent, #0284c7)',
+                  border: lineArt ? '1px solid #000000' : '1px solid var(--goal-border, #bae6fd)',
+                }}
+              >
                 {idx + 1}
               </span>
               <div className="flex-1">
@@ -200,7 +180,14 @@ export function Discover5Block({ b, upd, show, lineArt }) {
             </div>
           ))}
           {b.formula && (
-            <div className={`mt-0.5 rounded-lg border-l-4 px-2.5 py-1.5 text-[0.9em] font-extrabold ${lineArt ? 'border-black bg-white text-black' : 'border-indigo-600 bg-indigo-50/90 text-indigo-950'}`}>
+            <div
+              className="mt-0.5 rounded-lg border-l-[3.5px] px-2.5 py-1.5 text-[0.9em] font-extrabold"
+              style={{
+                borderLeftColor: lineArt ? '#000000' : 'var(--goal-accent, #0284c7)',
+                backgroundColor: lineArt ? '#ffffff' : 'var(--goal-soft, #f0f9ff)',
+                color: lineArt ? '#000000' : '#0f172a',
+              }}
+            >
               <Editable value={b.formula} multiline onCommit={(v) => upd((x) => ({ ...x, formula: v }))} />
             </div>
           )}
@@ -208,10 +195,16 @@ export function Discover5Block({ b, upd, show, lineArt }) {
       </div>
 
       {b.tryItem && (
-        <div className={`mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-dashed px-2.5 py-1.5 text-[0.88em] font-bold ${lineArt ? 'border-black bg-white' : 'border-amber-400 bg-white/90'}`}>
-          <span className="text-amber-700">✦ Tự khám phá:</span>
+        <div
+          className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-dashed px-2.5 py-1.5 text-[0.88em] font-bold"
+          style={{
+            borderColor: lineArt ? '#000000' : 'var(--goal-accent, #0284c7)',
+            backgroundColor: '#ffffff',
+          }}
+        >
+          <span style={{ color: lineArt ? '#000000' : 'var(--goal-accent, #0284c7)' }}>Tự khám phá:</span>
           <Editable value={b.tryItem.prompt} onCommit={(v) => upd((x) => ({ ...x, tryItem: { ...x.tryItem, prompt: v } }))} />
-          <span className={`inline-flex min-w-[4.5em] items-center justify-center rounded border px-2 py-0.5 font-extrabold ${lineArt ? 'border-black bg-white' : 'border-indigo-300 bg-indigo-50/60'}`}>
+          <span className={`inline-flex min-w-[4.5em] items-center justify-center rounded-md border-[1.5px] px-2 py-0.5 font-extrabold ${lineArt ? 'border-black bg-white' : 'border-slate-400 bg-slate-50/70'}`}>
             {show ? <span className="ans"><RichMathText text={b.tryItem.ans} /></span> : <span className="text-slate-400">?</span>}
           </span>
         </div>

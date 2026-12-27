@@ -5,7 +5,7 @@
 html, body, #root { height: 100%; }
 body {
   margin: 0;
-  background: #EEF2F6;
+  background: #F8FAFC;
   font-family: "Be Vietnam Pro", Nunito, Quicksand, system-ui, sans-serif;
   color: #0F172A;
   -webkit-font-smoothing: antialiased;
@@ -16,22 +16,22 @@ svg { shape-rendering: geometricPrecision; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* Mặt bàn Studio dịu mắt với dot-grid 18px siêu mờ */
+/* Mặt bàn Studio chuẩn Canva/Figma với dot-grid 16px siêu tinh tế */
 .studio-canvas {
-  background-color: #EEF2F6;
-  background-image: radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-color: #F1F5F9;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Vỏ đổ bóng đa lớp chân thực bao quanh tờ giấy A4 (nằm ngoài vùng chụp xuất file) */
 .a4-paper-shell {
   position: relative;
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 10px 26px -4px rgba(15, 23, 42, 0.09),
-    0 24px 52px -12px rgba(15, 23, 42, 0.13);
-  outline: 1px solid rgba(15, 23, 42, 0.08);
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 12px 28px -6px rgba(15, 23, 42, 0.1),
+    0 28px 60px -14px rgba(15, 23, 42, 0.14);
+  outline: 1px solid rgba(15, 23, 42, 0.07);
 }
 
 /* Thanh cuộn mảnh, mịn cho bảng điều khiển bên trái */
@@ -102,10 +102,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   padding: 0; line-height: 0;
   filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.85));
 }
-.title-band { margin-top: 0.4em; text-align: center; background: var(--band); border: 0.12em solid var(--accent); border-radius: 0.9em; padding: 0.15em 0.6em; }
+.title-band { margin-top: 0.45em; text-align: center; background: var(--goal-soft, var(--band)); border: 1.5px solid var(--goal-border, var(--accent)); border-radius: 0.9em; padding: 0.3em 0.75em; }
 .badge {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.85em; height: 1.85em;
-  border-radius: 9999px; background: var(--accent); color: #fff; font-family: "Baloo 2", Nunito, sans-serif; font-weight: 800;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em;
+  border-radius: 0.55em; background: var(--goal-accent, var(--accent)); color: #fff; font-family: "Baloo 2", Nunito, sans-serif; font-weight: 800;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 .block-shell { position: relative; break-inside: avoid; margin-bottom: 0; padding: 0.35em 0.45em; border-radius: 0.75em; border: 1.5px solid transparent; transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
 .land .block-shell { margin-bottom: 0.65em; }
@@ -347,13 +348,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
   /* Khóa cứng màu nền bằng inset box-shadow chống trình duyệt tự xóa nền khi in PDF (trừ khi bật In Đen Trắng / Tiết kiệm mực) */
   .sheet:not(.is-photocopy):not(.is-lineart):not(.print-eco) .badge {
-    background-color: var(--accent) !important;
-    box-shadow: inset 0 0 0 1000px var(--accent) !important;
+    background-color: var(--goal-accent, var(--accent)) !important;
+    box-shadow: inset 0 0 0 1000px var(--goal-accent, var(--accent)) !important;
+    color: #ffffff !important;
+  }
+  .sheet:not(.is-photocopy):not(.is-lineart):not(.print-eco) .goal-pill {
+    background-color: var(--goal-accent, var(--accent)) !important;
+    box-shadow: inset 0 0 0 1000px var(--goal-accent, var(--accent)) !important;
     color: #ffffff !important;
   }
   .sheet:not(.is-photocopy):not(.is-lineart):not(.print-eco) .title-band {
-    background-color: var(--band) !important;
-    box-shadow: inset 0 0 0 1000px var(--band) !important;
+    background-color: var(--goal-soft, var(--band)) !important;
+    box-shadow: inset 0 0 0 1000px var(--goal-soft, var(--band)) !important;
+  }
+  .sheet:not(.is-photocopy):not(.is-lineart):not(.print-eco) .discover-card,
+  .sheet:not(.is-photocopy):not(.is-lineart):not(.print-eco) .challenge-card {
+    background-color: var(--goal-tint, var(--soft)) !important;
+    box-shadow: inset 0 0 0 1000px var(--goal-tint, var(--soft)) !important;
   }
   .sheet:not(.is-photocopy):not(.is-lineart):not(.print-eco) .foot-card {
     background-color: var(--soft) !important;

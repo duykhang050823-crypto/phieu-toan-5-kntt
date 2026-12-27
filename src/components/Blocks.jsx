@@ -1072,7 +1072,7 @@ export function BlockShell({ b, index, exerciseNo, total, freeform = false }) {
               key={h.id}
               onPointerDown={startFlowResize(h.id)}
               title="Kéo góc để phóng to/thu nhỏ cả chữ & khung, kéo cạnh để đổi chiều rộng/cao"
-              className={`pointer-events-auto absolute h-2.5 w-2.5 rounded-full border-[1.5px] border-teal-600 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.28)] transition-transform hover:scale-125 ${h.cls}`}
+              className={`pointer-events-auto absolute h-[9px] w-[9px] rounded-full border-[1.5px] border-indigo-600 bg-white ring-1 ring-white/90 shadow-[0_1px_3px_rgba(15,23,42,0.3)] transition-transform duration-150 hover:scale-125 ${h.cls}`}
             />
           ))}
         </div>
@@ -1126,7 +1126,7 @@ export function BlockShell({ b, index, exerciseNo, total, freeform = false }) {
           )}
           <div className="min-w-0 flex-1">
             {(!b.hidePrompt || b.icon) && (
-              <div className="mb-[0.45em] flex items-center gap-[0.5em] font-head font-bold" style={{ color: st.color || 'var(--accent)' }}>
+              <div className="mb-[0.45em] flex items-center gap-[0.5em] font-head font-extrabold tracking-tight" style={{ color: st.color || 'var(--goal-accent, var(--accent))' }}>
                 {!b.hidePrompt && (
                   <span
                     onMouseDown={(e) => { e.stopPropagation(); c.onSelectTarget?.({ id: b.id, kind: 'blockPart', subId: 'prompt' }) }}
