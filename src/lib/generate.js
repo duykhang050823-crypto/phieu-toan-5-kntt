@@ -718,6 +718,10 @@ export const createPage = (label = 'Trang 1 – Phiếu bài tập', blocks = []
   label,
   showHeader: opts.showHeader ?? true,
   forceAnswer: opts.forceAnswer ?? false,
+  isAnswerSheet: opts.isAnswerSheet ?? false,
+  sheetGroupId: opts.sheetGroupId || null,
+  variantId: opts.variantId || null,
+  isIndependentSheet: opts.isIndependentSheet ?? false,
   blocks,
   canvasItems: opts.canvasItems || [],
 })
@@ -733,7 +737,7 @@ export function generateSheet(lessonNo, goal, base = {}, seed = 7) {
   const meta = { ...defaultMeta(), ...base, lessonNo, goal, seed, kind: lesson.kind }
   return {
     meta,
-    pages: [createPage('Trang 1 – Phiếu bài tập', blocks, { showHeader: true, canvasItems: base.canvasItems || [] })],
+    pages: [createPage('Trang 1 – Phiếu bài tập', blocks, { showHeader: true, sheetGroupId: 'main', canvasItems: base.canvasItems || [] })],
   }
 }
 

@@ -856,7 +856,7 @@ const FLOW_HANDLES = [
 ]
 const clampBlockPt = (pt) => Math.round(Math.max(8, Math.min(36, pt)) * 10) / 10
 
-export function BlockShell({ b, index, exerciseNo, total, freeform = false }) {
+export function BlockShell({ b, index, displayNumber, exerciseNo, total, freeform = false }) {
   const c = useC()
   const sectionRef = useRef(null)
   const [drag, setDrag] = useState(false)
@@ -1115,13 +1115,13 @@ export function BlockShell({ b, index, exerciseNo, total, freeform = false }) {
         body
       ) : (
         <div className="flex items-start gap-[0.6em]">
-          {!b.hideBadge && (
+          {!b.hideBadge && (displayNumber ?? exerciseNo) != null && (
             <span
               onMouseDown={(e) => { e.stopPropagation(); c.onSelectTarget?.({ id: b.id, kind: 'blockPart', subId: 'badge' }) }}
               style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
               className={`badge sel-item cursor-pointer ${c.selected?.kind === 'blockPart' && c.selected?.id === b.id && c.selected?.subId === 'badge' ? 'is-sel' : ''}`}
             >
-              {exerciseNo ?? index + 1}
+              {displayNumber ?? exerciseNo}
             </span>
           )}
           <div className="min-w-0 flex-1">

@@ -10,7 +10,9 @@ import SheetPreview from './components/SheetPreview'
 import CanvaToolbar from './components/CanvaToolbar'
 import ErrorBoundary from './components/ErrorBoundary'
 import { wasJustTransforming } from './components/CanvasLayer'
+import { isEvalBlock } from './components/Blocks'
 import { cloneItemBumped, newBlockOfType, uid } from './lib/generate'
+import { computeGlobalBlockNumbers } from './lib/numbering'
 import { lessonByNo } from './data/curriculum'
 import { buildABVariants, buildThreeLevelDifferentiation } from './lib/variants'
 
@@ -270,7 +272,18 @@ export default function App() {
     if (sheet.meta.layoutMode === 'freeform') {
       nb.box = { x: 64, y: 220, w: (land ? 1123 : 794) - 128, h: 165, rotate: 0, z: 30, locked: false }
     }
-    updatePage(pid, (p) => ({ ...p, blocks: [...p.blocks, nb] }))
+    updatePage(pid, (p) => {
+      const curBlocks = p.blocks || []
+      if (!isEvalBlock(nb.type)) {
+        // Chèn bài tập mới phía trên cụm Góc tự đánh giá & Lời nhận xét cuối trang
+        let insertAt = curBlocks.length
+        while (insertAt > 0 && isEvalBlock(curBlocks[insertAt - 1]?.type)) {
+          insertAt -= 1
+        }
+        return { ...p, blocks: [...curBlocks.slice(0, insertAt), nb, ...curBlocks.slice(insertAt)] }
+      }
+      return { ...p, blocks: [...curBlocks, nb] }
+    })
     setSelected({ id: nb.id, kind: 'block', pageId: pid })
   }, [activePage?.id, sheet.meta, land, updatePage])
 
@@ -308,7 +321,7 @@ export default function App() {
     const studentPages = pages.filter((p) => !p.forceAnswer && !p.isAnswerSheet)
     const derivedBlocks = studentPages.flatMap((sp) =>
       (sp.blocks || [])
-        .filter((b) => !['selfeval', 'praise', 'footer'].includes(b.type) && !b.hidden)
+        .filter((b) => !isEvalBlock(b.type) && !b.hidden)
         .map((b) => ({
           ...b,
           id: `ans_${sp.id}_${b.id}`,
@@ -322,6 +335,9 @@ export default function App() {
         : pg,
     )
   }, [pages])
+
+  // Nguồn sự thật duy nhất: tính số thứ tự bài tập xuyên trang cho mọi chế độ (Xếp gọn, Tự do, Đáp án GV, In PDF, Xuất PNG)
+  const blockNumberMap = useMemo(() => computeGlobalBlockNumbers(resolvedPages), [resolvedPages])
 
   const selectedObj = useMemo(() => {
     if (!selected) return null
@@ -1133,6 +1149,7 @@ export default function App() {
                   page={pg}
                   pageIndex={idx}
                   totalPages={resolvedPages.length}
+                  blockNumberMap={blockNumberMap}
                   isActive={pg.id === activePage?.id}
                   onActivate={() => setActivePageId(pg.id)}
                   setMeta={setMeta}

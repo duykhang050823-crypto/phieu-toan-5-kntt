@@ -90,7 +90,7 @@ function AddBlock({ onAdd }) {
 }
 
 export default function SheetPreview({
-  meta, page, pageIndex, totalPages, isActive, onActivate,
+  meta, page, pageIndex, totalPages, blockNumberMap = {}, isActive, onActivate,
   setMeta, setOrientation, ctx, onOverflow, onAdd, onFitOnePage, onPushOverflow,
   onMovePage, onDuplicatePage, onDeletePage, onTogglePageHeader, onRenamePage,
   zoom, moveMode, selected, onSelect, onDeleteSelected, onDuplicateSelected, onLayerSelected, onToggleLock, onUpdateBlockBox, onUpdateCanvasItem, registerPageRef,
@@ -311,9 +311,6 @@ export default function SheetPreview({
     window.addEventListener('pointercancel', up)
     window.addEventListener('mouseup', up)
   }
-
-  let exCounter = 0
-  const exerciseNos = blocks.map((b) => (isEvalBlock(b.type) ? null : ++exCounter))
 
   const hiddenCount = blocks.filter((b) => b.hidden).length + canvasItems.filter((c) => c.hidden).length
   const restoreAllHidden = () => {
@@ -664,7 +661,7 @@ export default function SheetPreview({
                     const spanFull = land && isEvalBlock(b.type)
                     return (
                       <div key={b.id} className={spanFull ? 'col-span-2' : 'min-w-0'}>
-                        <BlockShell b={b} index={i} exerciseNo={exerciseNos[i]} total={blocks.length} />
+                        <BlockShell b={b} index={i} displayNumber={blockNumberMap[b.id]} total={blocks.length} />
                       </div>
                     )
                   })}
@@ -719,7 +716,7 @@ export default function SheetPreview({
                 onToggleHide={(hid) => ctx.ub(b.id, (x) => ({ ...x, hidden: hid }))}
                 onUnlock={() => onToggleLock?.()}
               >
-                <BlockShell b={b} index={i} exerciseNo={exerciseNos[i]} total={blocks.length} freeform />
+                <BlockShell b={b} index={i} displayNumber={blockNumberMap[b.id]} total={blocks.length} freeform />
               </CanvasBox>
             )
           })}

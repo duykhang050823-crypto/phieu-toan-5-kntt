@@ -134,12 +134,16 @@ export function buildABVariants(sheet, activePage) {
   const srcBlocks = activePage?.blocks || sheet.pages[0]?.blocks || []
   const pageA = createPage('Trang 1 – Mã đề A', JSON.parse(JSON.stringify(srcBlocks)).map((b) => ({ ...b, id: uid() })), {
     showHeader: true,
+    sheetGroupId: 'variant_A',
+    variantId: 'variant_A',
     canvasItems: JSON.parse(JSON.stringify(activePage?.canvasItems || [])).map((c) => ({ ...c, id: uid() })),
   })
   const seed = Date.now() % 9973
   const blocksB = srcBlocks.map((b, i) => createVariantBlock(b, lesson.kind, seed + i * 37))
   const pageB = createPage('Trang 2 – Mã đề B (Trộn số chống chép bài)', blocksB, {
     showHeader: true,
+    sheetGroupId: 'variant_B',
+    variantId: 'variant_B',
     canvasItems: JSON.parse(JSON.stringify(activePage?.canvasItems || [])).map((c) => ({ ...c, id: uid() })),
   })
   return [pageA, pageB]
@@ -178,8 +182,8 @@ export function buildThreeLevelDifferentiation(sheet, activePage) {
   ]
 
   return [
-    createPage('Trang 1 – Mức 1: Hỗ trợ (Cơ bản – Có gợi ý)', basicBlocks, { showHeader: true }),
-    createPage('Trang 2 – Mức 2: Chuẩn SGK', stdBlocks, { showHeader: true }),
-    createPage('Trang 3 – Mức 3: Nâng cao (Phát triển năng lực)', advBlocks, { showHeader: true }),
+    createPage('Trang 1 – Mức 1: Hỗ trợ (Cơ bản – Có gợi ý)', basicBlocks, { showHeader: true, sheetGroupId: 'level_1', variantId: 'level_1' }),
+    createPage('Trang 2 – Mức 2: Chuẩn SGK', stdBlocks, { showHeader: true, sheetGroupId: 'level_2', variantId: 'level_2' }),
+    createPage('Trang 3 – Mức 3: Nâng cao (Phát triển năng lực)', advBlocks, { showHeader: true, sheetGroupId: 'level_3', variantId: 'level_3' }),
   ]
 }

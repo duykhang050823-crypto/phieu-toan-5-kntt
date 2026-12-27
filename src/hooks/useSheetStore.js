@@ -48,10 +48,14 @@ function ensureShape(sheet) {
             hiddenBorderCorners: Array.isArray(p.hiddenBorderCorners) ? p.hiddenBorderCorners : [],
             hideBorder: !!p.hideBorder,
             forceAnswer: !!p.forceAnswer,
+            isAnswerSheet: !!p.isAnswerSheet,
+            sheetGroupId: p.sheetGroupId || null,
+            variantId: p.variantId || null,
+            isIndependentSheet: !!p.isIndependentSheet,
             blocks: cleanBlocks(p.blocks),
             canvasItems: cleanCanvas(p.canvasItems),
           }))
-      : [createPage('Trang 1 – Phiếu bài tập', cleanBlocks(sheet.blocks), { showHeader: true, canvasItems: cleanCanvas(sheet.canvasItems) })]
+      : [createPage('Trang 1 – Phiếu bài tập', cleanBlocks(sheet.blocks), { showHeader: true, sheetGroupId: 'main', canvasItems: cleanCanvas(sheet.canvasItems) })]
 
     return { meta, pages: pages.length ? pages : [createPage('Trang 1 – Phiếu bài tập', [], { showHeader: true })] }
   } catch {
@@ -149,9 +153,20 @@ export function useSheetStore() {
           pages: [...s.pages, createPage(`Trang ${n} – Đáp án giáo viên`, [], { showHeader: false, forceAnswer: true, isAnswerSheet: true })],
         }
       }
+      const lastStudent = [...s.pages].reverse().find((p) => !p.forceAnswer && !p.isAnswerSheet)
+      const groupId = lastStudent?.sheetGroupId || 'main'
       return {
         ...s,
-        pages: [...s.pages, createPage(`Trang ${n} – Bài tập mở rộng`, [], { showHeader: false, forceAnswer: false, isAnswerSheet: false })],
+        pages: [
+          ...s.pages,
+          createPage(`Trang ${n} – Bài tập mở rộng`, [], {
+            showHeader: false,
+            forceAnswer: false,
+            isAnswerSheet: false,
+            sheetGroupId: groupId,
+            variantId: lastStudent?.variantId || null,
+          }),
+        ],
       }
     })
   }, [commit])
@@ -165,6 +180,8 @@ export function useSheetStore() {
         ...JSON.parse(JSON.stringify(orig)),
         id: uid(),
         label: `${orig.label} (bản sao)`,
+        sheetGroupId: orig.showHeader ? uid() : (orig.sheetGroupId || null),
+        variantId: orig.showHeader ? uid() : (orig.variantId || null),
         blocks: (orig.blocks || []).map((b) => ({ ...JSON.parse(JSON.stringify(b)), id: uid() })),
         canvasItems: (orig.canvasItems || []).map((c) => ({ ...JSON.parse(JSON.stringify(c)), id: uid() })),
       }
@@ -198,12 +215,30 @@ export function useSheetStore() {
       const moved = cur.blocks.filter((b) => idSet.has(b.id))
       const stay = cur.blocks.filter((b) => !idSet.has(b.id))
       if (!moved.length || !stay.length) return s
+      const groupId = cur.sheetGroupId || cur.id
       const nextPages = [...s.pages]
-      nextPages[idx] = { ...cur, blocks: stay }
-      if (idx + 1 < nextPages.length) {
-        nextPages[idx + 1] = { ...nextPages[idx + 1], blocks: [...moved, ...nextPages[idx + 1].blocks] }
+      nextPages[idx] = { ...cur, sheetGroupId: groupId, blocks: stay }
+      const nextPg = nextPages[idx + 1]
+      const canMergeNext =
+        nextPg &&
+        !nextPg.forceAnswer &&
+        !nextPg.isAnswerSheet &&
+        nextPg.showHeader === false &&
+        (!nextPg.variantId || nextPg.variantId === cur.variantId)
+      if (canMergeNext) {
+        nextPages[idx + 1] = {
+          ...nextPg,
+          sheetGroupId: groupId,
+          variantId: cur.variantId || nextPg.variantId || null,
+          blocks: [...moved, ...nextPg.blocks],
+        }
       } else {
-        nextPages.push(createPage(`Trang ${nextPages.length + 1} – Tiếp theo`, moved, { showHeader: false }))
+        const contPage = createPage(`Trang ${idx + 2} – Tiếp theo`, moved, {
+          showHeader: false,
+          sheetGroupId: groupId,
+          variantId: cur.variantId || null,
+        })
+        nextPages.splice(idx + 1, 0, contPage)
       }
       return { ...s, pages: nextPages }
     })
